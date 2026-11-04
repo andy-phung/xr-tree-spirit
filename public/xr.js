@@ -1,7 +1,30 @@
 // request data from the server (GET requests) here, periodically
 
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
+
+const textureLoader = new THREE.TextureLoader();
+function loadTexture(path) {
+    const texture = textureLoader.load(path, undefined, undefined, (error) => {
+        console.error(`Failed to load texture ${path}:`, error);
+    });
+    texture.flipY = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+}
+
+const textures = {
+    variantA: loadTexture('textures/notstressed_goodsoil_awake_notnearby.png'),
+    variantB: loadTexture('textures/modstressed_goodsoil_awake_notnearby.png')
+};
+
+let model = null;
+
+const gltfLoader = new GLTFLoader();
+
+
+
 
 // 2. Clear Scene Setup
 const scene = new THREE.Scene();
@@ -55,12 +78,25 @@ new ArMarkerControls(arToolkitContext, markerGroup, {
     changeMatrixMode: 'modelViewMatrix' 
 });
 
-// 7. Base Mesh Object Setup
-const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2); 
-const material = new THREE.MeshStandardMaterial({ color: 0xa83232 });
-const cube = new THREE.Mesh(geometry, material);
-cube.position.set(0, 0.1, 0); // Position box centered right over surface plane 
-markerGroup.add(cube);
+gltfLoader.load('spirit_model.glb', (gltf) => {
+    model = gltf.scene;
+    markerGroup.add(model);
+
+    model.traverse((child) => {
+        if (!child.isMesh) return;
+
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const texturedMaterials = materials.map((material) => {
+            const texturedMaterial = material.clone();
+            texturedMaterial.map = textures.variantA;
+            texturedMaterial.needsUpdate = true;
+            return texturedMaterial;
+        });
+        child.material = Array.isArray(child.material) ? texturedMaterials : texturedMaterials[0];
+    });
+}, undefined, (error) => {
+    console.error('Failed to load spirit_model.glb:', error);
+});
 
 // 8. Dynamic Scene Lighting Systems
 scene.add(new THREE.AmbientLight(0xffffff, 1.2));
@@ -85,8 +121,10 @@ function animate() {
             console.log("👉 BARCODE MARKER #17 DETECTED");
             wasMarkerVisible = true;
         }
-        cube.rotation.x += 0.02;
-        cube.rotation.y += 0.02;
+        if (model) {
+            model.rotation.x += 0.02;
+            model.rotation.y += 0.02;
+        }
     } else {
         if (wasMarkerVisible) {
             console.log("❌ BARCODE MARKER #17 LOST");
@@ -151,14 +189,5 @@ while(true) {
     latest_data = latest_data.plant_temp
     target.textContent = String(latest_data);
 
-    if(parseInt(latest_data) > 2100) {
-        cube.material.color.setHex(0xd426e0); // pink
-    } else {
-        cube.material.color.setHex(0xe83a3a); // red
-    }
-
     await sleep(100);
 }
-
-
-
