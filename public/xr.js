@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
+const MODEL_SCALE = 1;
+const MODEL_POSITION = { x: -0.5, y: 0, z: 0 };
+const MODEL_BOB_HEIGHT = 0.05;
+const MODEL_BOB_SPEED = 2;
+
 const textureLoader = new THREE.TextureLoader();
 function loadTexture(path) {
     const texture = textureLoader.load(path, undefined, undefined, (error) => {
@@ -20,9 +25,45 @@ const textures = {
 };
 
 let model = null;
+let activeTexture = textures.variantA;
+const animationClock = new THREE.Clock();
 
 const gltfLoader = new GLTFLoader();
 
+function applyModelTexture(texture) {
+    if (!model) return;
+
+    model.traverse((child) => {
+        if (!child.isMesh) return;
+
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        materials.forEach((material) => {
+            material.map = texture;
+            material.needsUpdate = true;
+        });
+    });
+}
+
+async function setModelTexture(fileName) {
+    if (typeof fileName !== 'string' || !fileName.trim() || /[\\/]/.test(fileName)) {
+        throw new TypeError('Pass a texture filename, for example "stressed_goodsoil_awake_nearby.png".');
+    }
+
+    const path = `textures/${fileName.trim()}`;
+    try {
+        const texture = await textureLoader.loadAsync(path);
+        texture.flipY = false;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        activeTexture = texture;
+        applyModelTexture(activeTexture);
+        return texture;
+    } catch (error) {
+        console.error(`Failed to load texture ${path}:`, error);
+        throw error;
+    }
+}
+
+window.setModelTexture = setModelTexture;
 
 
 
@@ -80,6 +121,8 @@ new ArMarkerControls(arToolkitContext, markerGroup, {
 
 gltfLoader.load('spirit_model.glb', (gltf) => {
     model = gltf.scene;
+    model.position.set(MODEL_POSITION.x, MODEL_POSITION.y, MODEL_POSITION.z);
+    model.scale.setScalar(MODEL_SCALE);
     markerGroup.add(model);
 
     model.traverse((child) => {
@@ -87,10 +130,11 @@ gltfLoader.load('spirit_model.glb', (gltf) => {
 
         const materials = Array.isArray(child.material) ? child.material : [child.material];
         const texturedMaterials = materials.map((material) => {
-            const texturedMaterial = material.clone();
-            texturedMaterial.map = textures.variantA;
-            texturedMaterial.needsUpdate = true;
-            return texturedMaterial;
+            material.dispose();
+            return new THREE.MeshBasicMaterial({
+                map: activeTexture,
+                transparent: true
+            });
         });
         child.material = Array.isArray(child.material) ? texturedMaterials : texturedMaterials[0];
     });
@@ -122,8 +166,8 @@ function animate() {
             wasMarkerVisible = true;
         }
         if (model) {
-            model.rotation.x += 0.02;
-            model.rotation.y += 0.02;
+            model.position.y = MODEL_POSITION.y
+                + Math.sin(animationClock.elapsedTime * MODEL_BOB_SPEED) * MODEL_BOB_HEIGHT;
         }
     } else {
         if (wasMarkerVisible) {
