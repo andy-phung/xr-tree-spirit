@@ -5,7 +5,13 @@
     <title>test</title>
     <style>
         body { margin: 0; overflow: hidden; }
-        canvas { display: block; }
+        /* Force the transparent WebGL canvas directly on top of the camera stream */
+        canvas { 
+            position: absolute; 
+            top: 0; 
+            left: 0; 
+            z-index: 1; 
+        }
     </style>
 
     <script type="importmap">
