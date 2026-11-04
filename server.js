@@ -14,7 +14,7 @@ app.get('/', (req, res) => {
 });
 
 app.get("/api/get_sensor_data", (req, res) => {
-    res.send({message: "test"});
+    res.send({data: latest_data});
 })
 
 app.post('/api/receive_sensor_data', (req, res) => {

@@ -52,7 +52,8 @@ void setup() {
 
   WiFi.setSleep(false);
 
-  http_client.begin(client, "http://10.29.227.231:3000/api/receive_sensor_data");
+  http_client.begin(client, "https://xr-tree-spirit-app-2f7mm.ondigitalocean.app/api/receive_sensor_data");
+  // http_client.begin(client, "http://10.29.227.231:3000/api/receive_sensor_data");
   http_client.addHeader("Content-Type", "application/json");
   http_client.addHeader("Connection", "keep-alive");
 
