@@ -27,7 +27,7 @@ document.body.appendChild(ARButton.createButton(renderer, { requiredFeatures: ['
 // In AR, units are strictly meters. 0.2 means a 20cm cube.
 const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2); 
 let material = new THREE.MeshStandardMaterial({ color: 0xa83232 });
-const cube = new THREE.Mesh(geometry, material);
+let cube = new THREE.Mesh(geometry, material);
 
 // Place it 0.5 meters (50cm) in front of the phone's starting camera position
 cube.position.set(0, 0, -0.5); 
@@ -110,9 +110,9 @@ while(true) {
     target.textContent = String(latest_data);
 
     if(parseInt(latest_data) > 2100) {
-        material = new THREE.MeshStandardMaterial({ color: 0xd426e0 }); // pink
+        cube.material.color.setHex(0xd426e0); // pink
     } else {
-        material = new THREE.MeshStandardMaterial({ color: 0xe83a3a }); // red
+        cube.material.color.setHex(0xe83a3a); // red
     }
 
     await sleep(100);
