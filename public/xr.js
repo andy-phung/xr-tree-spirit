@@ -244,7 +244,7 @@ while(true) {
         setModelTexture("notstressed_goodsoil_awake_notnearby.png");
     }
 
-    target.textContent = String(latest_data);
+    target.textContent = String(latest_data.plant_temp);
 
     await sleep(100);
 }
