@@ -19,30 +19,34 @@ renderer.setClearColor(new THREE.Color('lightgrey'), 0);
 renderer.xr.enabled = false; 
 document.getElementById('ar-container').appendChild(renderer.domElement);
 
-// 4. Toolkit Source Mapping (Default fallback properties match specs)
-const arToolkitSource = new ArToolkitSource({
+// 4. Toolkit Source Mapping (Webcam parameters)
+const sourceParameters = {
     sourceType: 'webcam',
     sourceWidth: 640,
     sourceHeight: 480,
     displayWidth: 640,
     displayHeight: 480
-});
+};
+
+const arToolkitSource = new ArToolkitSource(sourceParameters);
 
 arToolkitSource.init(() => {
     setTimeout(() => onResize(), 1500);
 });
 
-// 5. Matrix Code Context Configuration
-const arToolkitContext = new ArToolkitContext({
+// 5. Matrix Code Context Configuration (Separated into strict multi-argument signatures)
+const contextParameters = {
     cameraParametersUrl: 'https://githack.com',
     detectionMode: 'mono_and_matrix', 
-    matrixCodeType: '4x4_BCH_13_5_5', // Explicitly targeting the 4x4 collection
-    canvasWidth: 640,
-    canvasHeight: 480
-});
+    matrixCodeType: '4x4_BCH_13_5_5' // Targeting the 4x4 BCH collection
+};
+
+// CRITICAL HOOK FIX: Pass parameters and source sizing separately into the constructor
+const arToolkitContext = new ArToolkitContext(contextParameters, sourceParameters);
 
 arToolkitContext.init(() => {
     camera.projectionMatrix.copy(arToolkitContext.getProjectionMatrix());
+    console.log("✅ AR.js Context initialized and waiting for patterns...");
 });
 
 // 6. Anchor Groups Definitions 
@@ -53,7 +57,7 @@ scene.add(markerGroup);
 new ArMarkerControls(arToolkitContext, markerGroup, {
     type: 'barcode',
     barcodeValue: 17,                  // Captures marker #17 file configuration matches
-    changeMatrixMode: 'modelViewMatrix' // 👈 FIXED: Relies on mesh node transforms for visibility states
+    changeMatrixMode: 'modelViewMatrix' 
 });
 
 // 7. Base Mesh Object Setup
@@ -109,12 +113,6 @@ function onResize() {
         arToolkitSource.copyElementSizeTo(arToolkitContext.arController.canvas);
     }
 }
-
-
-
-
-
-
 
 
 
