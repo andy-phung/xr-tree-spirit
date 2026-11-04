@@ -3,9 +3,6 @@
 import * as THREE from 'three';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
-// 1. Core Module Worker Asset Paths
-ArToolkitContext.baseURL = 'https://githack.com';
-
 // 2. Clear Scene Setup
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 20);
@@ -34,15 +31,13 @@ arToolkitSource.init(() => {
     setTimeout(() => onResize(), 1500);
 });
 
-// 5. Matrix Code Context Configuration (Separated into strict multi-argument signatures)
+// 5. Matrix Code Context Configuration
 const contextParameters = {
-    cameraParametersUrl: 'https://githack.com',
     detectionMode: 'mono_and_matrix', 
     matrixCodeType: '4x4_BCH_13_5_5' // Targeting the 4x4 BCH collection
 };
 
-// CRITICAL HOOK FIX: Pass parameters and source sizing separately into the constructor
-const arToolkitContext = new ArToolkitContext(contextParameters, sourceParameters);
+const arToolkitContext = new ArToolkitContext(contextParameters);
 
 arToolkitContext.init(() => {
     camera.projectionMatrix.copy(arToolkitContext.getProjectionMatrix());
@@ -164,7 +159,6 @@ while(true) {
 
     await sleep(100);
 }
-
 
 
 
