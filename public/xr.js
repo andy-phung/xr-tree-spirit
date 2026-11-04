@@ -5,9 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
 const MODEL_SCALE = 0.6;
-const MODEL_POSITION = { x: -2, y: 1, z: 0 };
+const MODEL_POSITION = { x: -4, y: 1, z: 0 };
 const MODEL_ROTATION_DEGREES = { x: 0, y: 180, z: 0 };
-const MODEL_BOB_HEIGHT = 0.05;
+const MODEL_BOB_HEIGHT = 1;
 const MODEL_BOB_SPEED = 10;
 
 const textureLoader = new THREE.TextureLoader();
