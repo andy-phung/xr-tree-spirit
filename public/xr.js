@@ -50,7 +50,7 @@ const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2);
 let material = new THREE.MeshStandardMaterial({ color: 0xa83232 });
 let cube = new THREE.Mesh(geometry, material);
 cube.position.y = 0.1; 
-markerGroup.add(cube);
+scene.add(cube);
 
 // 7. Lighting
 const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
