@@ -3,26 +3,26 @@
 import * as THREE from 'three';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
-// 1. Establish module base dependencies pathing 
+// 1. Core Module Worker Asset Paths
 ArToolkitContext.baseURL = 'https://githack.com';
 
-// 2. Core Three.js Canvas Scene Elements
+// 2. Clear Scene Setup
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 20);
 scene.add(camera);
 
-// 3. Setup WebGL Canvas Renderer
+// 3. Renderer Initializations
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setClearColor(new THREE.Color('lightgrey'), 0); // Keep background transparent for camera stream
+renderer.setClearColor(new THREE.Color('lightgrey'), 0); 
 renderer.xr.enabled = false; 
 document.getElementById('ar-container').appendChild(renderer.domElement);
 
-// 4. Initialize Source (Webcam Feed) based on official docs
+// 4. Toolkit Source Mapping (Default fallback properties match specs)
 const arToolkitSource = new ArToolkitSource({
     sourceType: 'webcam',
-    sourceWidth: 640,   // Resetting to documentation default 4:3 ratios for stable mobile aspect calculation
+    sourceWidth: 640,
     sourceHeight: 480,
     displayWidth: 640,
     displayHeight: 480
@@ -32,11 +32,11 @@ arToolkitSource.init(() => {
     setTimeout(() => onResize(), 1500);
 });
 
-// 5. Initialize Context Engine based on official docs
+// 5. Matrix Code Context Configuration
 const arToolkitContext = new ArToolkitContext({
     cameraParametersUrl: 'https://githack.com',
     detectionMode: 'mono_and_matrix', 
-    matrixCodeType: '4x4_BCH_13_5_5',   // Explicit structure mapping for your target tracking matrix
+    matrixCodeType: '4x4_BCH_13_5_5', // Explicitly targeting the 4x4 collection
     canvasWidth: 640,
     canvasHeight: 480
 });
@@ -45,33 +45,34 @@ arToolkitContext.init(() => {
     camera.projectionMatrix.copy(arToolkitContext.getProjectionMatrix());
 });
 
-// 6. Setup Tracking Controls Anchor Node Groups
+// 6. Anchor Groups Definitions 
 const markerGroup = new THREE.Group();
 scene.add(markerGroup);
 
+// Native AR.js implementation settings for direct anchor attachments
 new ArMarkerControls(arToolkitContext, markerGroup, {
     type: 'barcode',
-    barcodeValue: 17,                    // 👈 Updated to marker #17 per your layout selection
-    changeMatrixMode: 'cameraTransformMatrix' // Forces active camera tracking space mapping updates
+    barcodeValue: 17,                  // Captures marker #17 file configuration matches
+    changeMatrixMode: 'modelViewMatrix' // 👈 FIXED: Relies on mesh node transforms for visibility states
 });
 
-// 7. Render target mesh
+// 7. Base Mesh Object Setup
 const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2); 
 const material = new THREE.MeshStandardMaterial({ color: 0xa83232 });
 const cube = new THREE.Mesh(geometry, material);
-cube.position.set(0, 0.1, 0); 
+cube.position.set(0, 0.1, 0); // Position box centered right over surface plane 
 markerGroup.add(cube);
 
-// 8. Lighting System
+// 8. Dynamic Scene Lighting Systems
 scene.add(new THREE.AmbientLight(0xffffff, 1.2));
 const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
 directionalLight.position.set(2, 4, 2);
 scene.add(directionalLight);
 
-// 9. Frame Processing States Tracking Flags
+// 9. Frame Flag Interceptors
 let wasMarkerVisible = false;
 
-// 10. Core Run Loop Execution Tick
+// 10. Frame Tick Update Loop
 function animate() {
     requestAnimationFrame(animate);
 
@@ -79,7 +80,7 @@ function animate() {
         arToolkitContext.update(arToolkitSource.domElement);
     }
 
-    // Evaluate current frame matrix visibility state changes to cleanly update developer console logs
+    // Now accurately evaluates matrix transformations on every layout pass
     if (markerGroup.visible) {
         if (!wasMarkerVisible) {
             console.log("👉 BARCODE MARKER #17 DETECTED");
@@ -98,7 +99,7 @@ function animate() {
 }
 animate();
 
-// 11. Coordinate Array Sizing Synchronization Handles
+// 11. Viewport Boundaries Management
 window.addEventListener('resize', onResize);
 
 function onResize() {
@@ -108,7 +109,6 @@ function onResize() {
         arToolkitSource.copyElementSizeTo(arToolkitContext.arController.canvas);
     }
 }
-
 
 
 
