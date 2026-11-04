@@ -237,7 +237,13 @@ let latest_data;
 
 while(true) {
     latest_data = await get_data();
-    latest_data = latest_data.plant_temp
+
+    if (latest_data.plant_temp > 83.0) {
+        setModelTexture("stressed_goodsoil_awake_notnearby.png");
+    } else {
+        setModelTexture("notstressed_goodsoil_awake_notnearby.png");
+    }
+
     target.textContent = String(latest_data);
 
     await sleep(100);

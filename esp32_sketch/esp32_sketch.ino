@@ -31,6 +31,56 @@ void send_post_req(String data) { // has to be json
   Serial.println(response_code);
 }
 
+int get_capacitor_time_to_rise(int pin_number) {
+  int t;
+  int t_max = 2000;
+
+  // set to low
+  pinMode(pin_number, OUTPUT);
+  digitalWrite(pin_number, LOW);
+
+  // settle
+  delayMicroseconds(25);
+
+  // enable pull-up
+  pinMode(pin_number, INPUT_PULLUP);
+
+  // measure time to rise
+  t = 0;
+  while (!digitalRead(pin_number) && t < t_max) {
+    t++;
+  }
+  
+  return t;
+}
+
+float get_thermistor_temp(int raw_value) {
+  const float BETA = 3750.0;       // Beta value from your thermistor datasheet
+  const float R0 = 10000.0;        // Resistance of the thermistor at 25 degrees C (10k ohms)
+  const float T0 = 298.15;         // 25 degrees C in Kelvin (273.15 + 25)
+  const float R_FIXED = 10000.0;   // Value of your fixed resistor (10k ohms)
+
+  if (raw_value <= 0) raw_value = 1;
+  if (raw_value >= 4095) raw_value = 4094;
+
+  float Rt = R_FIXED * ((4095.0 / (float) raw_value) - 1.0);
+
+  
+
+  float steinhart;
+  steinhart = log(Rt / R0);             // ln(Rt/R0)
+  steinhart /= BETA;                   // 1/B * ln(Rt/R0)
+  steinhart += 1.0 / T0;               // + (1/T0)
+  float tempKelvin = 1.0 / steinhart;  // Invert to get Kelvin
+
+  // 4. Convert to human-readable units
+  float tempCelsius = tempKelvin - 273.15;
+  float tempFahrenheit = (tempCelsius * 1.8) + 32.0;
+
+  return tempFahrenheit;
+
+}
+
 void setup() {
   Serial.begin(115200);
 
@@ -84,23 +134,30 @@ void loop() {
   // uint16_t distance = sensor.read();
 
   int air_temp_raw = analogRead(AIR_THERMISTOR_PIN); // 12 bits, 0-4095
+  float air_temp = get_thermistor_temp(air_temp_raw);
+
   int plant_temp_raw = analogRead(PLANT_THERMISTOR_PIN);
+  float plant_temp = get_thermistor_temp(plant_temp_raw);
+
   int soil_temp_raw = analogRead(SOIL_THERMISTOR_PIN);
+  float soil_temp = get_thermistor_temp(soil_temp_raw);
+
   int light_value_raw = analogRead(PHOTOTRANSISTOR_PIN);
 
-  if (air_temp_raw == 0) return;
+  int air_capacitor_reading = get_capacitor_time_to_rise(AIR_CAPACITOR_PIN);
+  int soil_capacitor_reading = get_capacitor_time_to_rise(SOIL_CAPACITOR_PIN);
 
   Serial.print("Air: "); 
-  Serial.print(air_temp_raw);
+  Serial.print(air_temp);
   Serial.print(" | Plant: ");
-  Serial.print(plant_temp_raw);
+  Serial.print(plant_temp);
   Serial.print(" | Soil: ");
-  Serial.print(soil_temp_raw);
+  Serial.print(soil_temp);
   Serial.print(" | Light: ");
   Serial.println(light_value_raw);
   // Serial.print(" | Distance (mm): ");
   // Serial.println(distance);
 
-  String data = "{\"plant_temp\":" + String(plant_temp_raw) + "}";
+  String data = "{\"plant_temp\":" + String(plant_temp) + ", \"air_temp\":" + String(air_temp) + ", \"soil_temp\":" + String(soil_temp) + ", \"light_value\":" + String(light_value_raw) + ", \"air_capacitor\":" + String(air_capacitor_reading) + ", \"soil_capacitor\":" + String(soil_capacitor_reading) + "}";
   send_post_req(data);
 }
