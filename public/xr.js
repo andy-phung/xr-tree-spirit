@@ -1,64 +1,91 @@
 // request data from the server (GET requests) here, periodically
 
 import * as THREE from 'three';
-// Import the AR button helper utility instead of VR
-import { ARButton } from 'three/addons/webxr/ARButton.js';
+import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js'; // Clean ES module import!
 
 // 1. Core Scene Setup
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.01, 20);
 
-// 2. Initialize Renderer for AR
-// CRITICAL CHANGE: alpha: true allows the browser's camera feed to show behind the canvas
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.01, 20);
+scene.add(camera);
+
+// 2. Initialize Renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(window.devicePixelRatio);
-
-// Enable WebXR 
-renderer.xr.enabled = true; 
-
+renderer.xr.enabled = false; 
 document.body.appendChild(renderer.domElement);
 
-// CRITICAL CHANGE: Inject the AR button with session options
-// 'hit-test' can be added later, but an empty object works for basic floating objects
-document.body.appendChild(ARButton.createButton(renderer, { requiredFeatures: ['local'] }));
+// 3. Initialize Toolkit Source (Webcam)
+const arToolkitSource = new ArToolkitSource({
+    sourceType: 'webcam'
+});
 
-// 3. Add an Object
-// In AR, units are strictly meters. 0.2 means a 20cm cube.
+arToolkitSource.init(() => {
+    setTimeout(() => onResize(), 2000);
+});
+
+// 4. Initialize Toolkit Context
+const arToolkitContext = new ArToolkitContext({
+    cameraParametersUrl: 'https://githack.com',
+    detectionMode: 'mono_and_matrix', 
+    matrixCodeType: '4x4'             
+});
+
+arToolkitContext.init(() => {
+    camera.projectionMatrix.copy(arToolkitContext.getProjectionMatrix());
+});
+
+// 5. Create an AR Marker Group Anchor
+const markerGroup = new THREE.Group();
+scene.add(markerGroup);
+
+new ArMarkerControls(arToolkitContext, markerGroup, {
+    type: 'barcode',
+    barcodeValue: 17 // Maps directly to your printed 3x3 layout barcode file
+});
+
+// 6. Add your 3D Object
 const geometry = new THREE.BoxGeometry(0.2, 0.2, 0.2); 
 let material = new THREE.MeshStandardMaterial({ color: 0xa83232 });
 let cube = new THREE.Mesh(geometry, material);
+cube.position.y = 0.1; 
+markerGroup.add(cube);
 
-// Place it 0.5 meters (50cm) in front of the phone's starting camera position
-cube.position.set(0, 0, -0.5); 
-scene.add(cube);
-
-// 4. Lighting (Crucial for AR objects to look like they belong in the real world)
-const ambientLight = new THREE.AmbientLight(0xffffff, 1.0); // Brighter ambient for real-world blending
+// 7. Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.0);
 scene.add(ambientLight);
 
 const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
 directionalLight.position.set(2, 4, 2);
 scene.add(directionalLight);
 
-// 5. WebXR Animation Loop
+// 8. Animation & Render Tick Loop
 function animate() {
-    // Spin the cube in mid-air
+    requestAnimationFrame(animate);
+
     cube.rotation.x += 0.01;
     cube.rotation.y += 0.01;
 
-    // Three.js automatically syncs the virtual camera with your phone's physical movements
+    if (arToolkitSource.ready !== false) {
+        arToolkitContext.update(arToolkitSource.domElement);
+    }
+
     renderer.render(scene, camera);
 }
+animate();
 
-renderer.setAnimationLoop(animate);
+// 9. Handle Window Resizing
+window.addEventListener('resize', onResize);
 
-// 6. Handle Browser Window Resizing
-window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
+function onResize() {
+    arToolkitSource.onResizeElement();
+    arToolkitSource.copyElementSizeTo(renderer.domElement);
+    if (arToolkitContext.arController) {
+        arToolkitSource.copyElementSizeTo(arToolkitContext.arController.canvas);
+    }
+}
+
 
 
 
