@@ -6,7 +6,7 @@ import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
 const MODEL_SCALE = 0.6;
 const MODEL_POSITION = { x: -2, y: 1, z: 0 };
-const MODEL_ROTATION_Z_DEGREES = 180;
+const MODEL_ROTATION_DEGREES = { x: 0, y: 180, z: 0 };
 const MODEL_BOB_HEIGHT = 0.05;
 const MODEL_BOB_SPEED = 10;
 
@@ -124,7 +124,12 @@ gltfLoader.load('spirit_model.glb', (gltf) => {
     model = gltf.scene;
     model.position.set(MODEL_POSITION.x, MODEL_POSITION.y, MODEL_POSITION.z);
     model.scale.setScalar(MODEL_SCALE);
-    model.rotation.z = THREE.MathUtils.degToRad(MODEL_ROTATION_Z_DEGREES);
+    model.rotation.set(
+        THREE.MathUtils.degToRad(MODEL_ROTATION_DEGREES.x),
+        THREE.MathUtils.degToRad(MODEL_ROTATION_DEGREES.y),
+        THREE.MathUtils.degToRad(MODEL_ROTATION_DEGREES.z),
+        'XYZ'
+    );
     markerGroup.add(model);
 
     model.traverse((child) => {
