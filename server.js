@@ -8,6 +8,7 @@ let latest_data = {};
 
 app.use(express.json()); 
 app.use(express.static('public')); 
+app.use('/three', express.static(path.join(__dirname, 'node_modules/three')));
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public/index.html'));

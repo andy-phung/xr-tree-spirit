@@ -10,6 +10,7 @@
 
 #include <WiFi.h>
 #include <HTTPClient.h>
+#include <WiFiClientSecure.h>
 
 #include <Wire.h>
 #include <VL53L1X.h>
@@ -19,7 +20,7 @@ const char* password = "hudS#4Zqmm";
 
 int status = WL_IDLE_STATUS;
 
-WiFiClient client;
+WiFiClientSecure client;
 HTTPClient http_client;
 
 VL53L1X sensor;
@@ -27,7 +28,7 @@ VL53L1X sensor;
 void send_post_req(String data) { // has to be json
   int response_code = http_client.POST(data); 
   
-  // Serial.println(response_code);
+  Serial.println(response_code);
 }
 
 void setup() {
@@ -51,6 +52,8 @@ void setup() {
   Serial.println(WiFi.localIP());
 
   WiFi.setSleep(false);
+
+  client.setInsecure(); 
 
   http_client.begin(client, "https://xr-tree-spirit-app-2f7mm.ondigitalocean.app/api/receive_sensor_data");
   // http_client.begin(client, "http://10.29.227.231:3000/api/receive_sensor_data");
