@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ArToolkitSource, ArToolkitContext, ArMarkerControls } from 'ar-js';
 
-const MODEL_SCALE = 1;
-const MODEL_POSITION = { x: -0.5, y: 0, z: 0 };
+const MODEL_SCALE = 0.6;
+const MODEL_POSITION = { x: -2, y: 1, z: 0 };
+const MODEL_ROTATION_Z_DEGREES = 180;
 const MODEL_BOB_HEIGHT = 0.05;
-const MODEL_BOB_SPEED = 2;
+const MODEL_BOB_SPEED = 10;
 
 const textureLoader = new THREE.TextureLoader();
 function loadTexture(path) {
@@ -123,6 +124,7 @@ gltfLoader.load('spirit_model.glb', (gltf) => {
     model = gltf.scene;
     model.position.set(MODEL_POSITION.x, MODEL_POSITION.y, MODEL_POSITION.z);
     model.scale.setScalar(MODEL_SCALE);
+    model.rotation.z = THREE.MathUtils.degToRad(MODEL_ROTATION_Z_DEGREES);
     markerGroup.add(model);
 
     model.traverse((child) => {
