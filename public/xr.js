@@ -49,7 +49,7 @@ scene.add(markerGroup);
 
 new ArMarkerControls(arToolkitContext, markerGroup, {
     type: 'barcode',
-    barcodeValue: 17
+    barcodeValue: 18
 });
 
 // 7. Render Target Object (Keep it dead center at local origin!)
@@ -80,7 +80,7 @@ function animate() {
         cube.rotation.x += 0.02;
         cube.rotation.y += 0.02;
     } else {
-        console.log("Searching for Barcode #0...");
+        console.log("Searching for barcode");
     }
 
     renderer.render(scene, camera);
