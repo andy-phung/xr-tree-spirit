@@ -26,6 +26,9 @@ let latest_data;
 
 while(true) {
     latest_data = await get_data();
+    console.log(latest_data);
+    console.log(latest_data.plant_temp);
+    console.log(latest_data["plant_temp"]);
     target.textContent = String(latest_data.plant_temp);
     await sleep(100);
 }
