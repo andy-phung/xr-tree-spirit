@@ -15,6 +15,10 @@ scene.add(camera);
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+// 👈 ADD THIS LINE: Keeps the rendering canvas background 100% transparent!
+renderer.setClearColor(new THREE.Color('lightgrey'), 0); 
+
 renderer.xr.enabled = false; 
 document.getElementById('ar-container').appendChild(renderer.domElement);
 

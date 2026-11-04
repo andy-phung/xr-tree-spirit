@@ -5,49 +5,38 @@
     <title>test</title>
     <style>
         html, body { 
-            margin: 0; 
-            padding: 0; 
-            width: 100%; 
-            height: 100%; 
-            overflow: hidden; 
-            background-color: #000;
-        }
-        /* Lock down a wrapper layout so AR.js resize handles can't break page flow */
-        #ar-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-        }
-        canvas { 
-            position: absolute !important; 
-            top: 0 !important; 
-            left: 0 !important; 
-            width: 100% !important;
-            height: 100% !important;
-            z-index: 2; 
-        }
-        video {
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            object-fit: cover !important;
-            z-index: 0;
-        }
-        #test-receive {
-            position: absolute;
-            z-index: 10;
-            color: white;
-            margin: 10px;
-            font-family: sans-serif;
-            background: rgba(0,0,0,0.5);
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
+        margin: 0; 
+        padding: 0; 
+        width: 100%; 
+        height: 100%; 
+        overflow: hidden; 
+    }
+    #ar-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+    /* Allow Three.js canvas to overlay cleanly without catching background inputs */
+    canvas { 
+        position: absolute !important; 
+        top: 0 !important; 
+        left: 0 !important; 
+        z-index: 2; 
+        pointer-events: none;
+    }
+    #test-receive {
+        position: absolute;
+        z-index: 10;
+        color: white;
+        margin: 10px;
+        font-family: sans-serif;
+        background: rgba(0,0,0,0.6);
+        padding: 6px 12px;
+        border-radius: 4px;
+    }
     </style>
 
     <script type="importmap">
